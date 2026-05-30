@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Chat Online</title>
+
+<style>
+body{margin:0;font-family:Arial;background:#0b1220;color:white}
+.chat{height:85vh;overflow:auto;padding:10px}
+.msg{padding:10px;margin:5px;border-radius:10px;max-width:75%}
+.user{background:#2563eb;margin-left:auto}
+.ai{background:#1f2937}
+.bottom{display:flex;padding:10px;background:#111827}
+input{flex:1;padding:10px;border:none;border-radius:10px}
+button{margin-left:10px;padding:10px;border:none;border-radius:10px;background:#2563eb;color:white}
+</style>
+</head>
+
+<body>
+
+<div class="chat" id="chat"></div>
+
+<div class="bottom">
+  <input id="input" placeholder="Type...">
+  <button onclick="send()">Send</button>
+</div>
+
+<script>
+let messages = [{role:"system",content:"You are a smart assistant"}];
+
+const chat = document.getElementById("chat");
+
+function add(text,type){
+  const d=document.createElement("div");
+  d.className="msg "+type;
+  d.innerText=text;
+  chat.appendChild(d);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+async function send(){
+  const input=document.getElementById("input");
+  const text=input.value;
+  input.value="";
+
+  add(text,"user");
+  messages.push({role:"user",content:text});
+
+  const res = await fetch("https://YOUR-BACKEND-URL/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({messages})
+  });
+
+  const data = await res.json();
+
+  messages.push({role:"assistant",content:data.reply});
+  add(data.reply,"ai");
+}
+</script>
+
+</body>
+</html>
